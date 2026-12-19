@@ -1,6 +1,6 @@
 # Smart HVAC | Occupancy-based fan control
 
-**Niketh Nallamolu, Alejandro Rivera, Grace Eassa** · Electrical Engineering · Rensselaer Polytechnic Institute · Fall 2026
+**Niketh Nallamolu** · Electrical Engineering · Rensselaer Polytechnic Institute · Fall 2026
 
 A thermostat can keep calling for cooling long after everyone leaves. Our team built a controller that checks both room temperature and occupancy before turning on a **5 V fan**. The fan stood in for a cooling system so we could test the controls on a bench.
 
@@ -49,5 +49,3 @@ The [browser simulator](demo/controller.js) and [C++ model](model/pir_controller
 ---
 
 **Project team** · Niketh Nallamolu, Grace Eassa and Alejandro Rivera · Inventor’s Studio 1, RPI
-
-I worked on concept selection, sensor evaluation, vacancy timing and the analysis of avoided cooling time. The photos, drawings and dashboard captures document our team prototype.
