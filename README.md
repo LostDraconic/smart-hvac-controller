@@ -1,6 +1,6 @@
 # Smart HVAC | Occupancy-based fan control
 
-**Niketh Nallamolu** · Electrical Engineering · Rensselaer Polytechnic Institute · Fall 2026
+**Niketh Nallamolu, Alejandro Rivera, Grace Eassa** · Electrical Engineering · Rensselaer Polytechnic Institute · Fall 2026
 
 A thermostat can keep calling for cooling long after everyone leaves. Our team built a controller that checks both room temperature and occupancy before turning on a **5 V fan**. The fan stood in for a cooling system so we could test the controls on a bench.
 
