@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart HVAC · PIR simulation</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5fa;color:#201d36;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1020px,92%);margin:4vh auto}
+header,.line,.actions{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(2rem,5vw,3rem);letter-spacing:-.05em}h2{font-size:1.15rem}
+small,.light,footer{color:#625f77;font-size:.9rem}small{font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:1fr 1.25fr;gap:16px;margin:22px 0}
+section{padding:clamp(18px,3vw,30px);background:white;border:1px solid #dedde8;border-radius:18px}
+label{margin-top:1rem;display:block;font-weight:550}
+input,select{width:100%;margin-top:5px;accent-color:#694ac9}input{cursor:pointer}
+button,select{border:1px solid #d5d0e4;background:#fff;color:inherit;border-radius:9px;padding:.65rem .85rem;font:inherit;cursor:pointer}
+button{font-weight:600}button:hover{background:#eeeafa}.primary{background:#5739b4;color:white;border-color:#5739b4}.primary:hover{background:#402495}
+:focus-visible{outline:3px solid #bb79ff;outline-offset:3px}
+.actions{justify-content:flex-start;margin:20px 0 10px;gap:8px}
+output,b,.clock{font-variant-numeric:tabular-nums}.clock{font:600 1.1rem monospace}
+.live{background:#24203e;color:white;border:none}.live small,.live .light{color:#d2cde9}
+.fan{display:flex;gap:20px;align-items:center;margin:20px 0}.fan b{font-size:2rem;letter-spacing:-.04em}
+svg{width:85px;color:#a6a2bd}.on svg{color:#6be5cc}.on #rotor{animation:spin 2.5s linear infinite;transform-origin:50% 50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.on #rotor{animation:none}}
+.track{height:7px;background:#504967;border-radius:5px;overflow:hidden;margin:10px 0 20px}
+#bar{height:100%;background:#7ae6d5}.rule{border-top:1px solid #4a4662;padding-top:12px;margin-top:12px}
+#reason{min-height:3em;color:#e2ddfb}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:16px 0}
+.stats b{display:block;font-size:clamp(1.2rem,3vw,1.75rem);letter-spacing:-.04em}
+footer{margin:16px 0}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.stats div{display:flex;align-items:center;justify-content:space-between}.actions button{flex:auto}}
+</style>
+</head>
+<body>
+<main>
+<header><div><small>PIR control simulation</small><h1>Smart HVAC</h1></div>
+<button id="reset">Reset simulation</button></header>
+<p class="light">Trigger motion, then advance 15 seconds. The clock moves only when you advance it.</p>
+<div class="grid">
+<section>
+<h2>Room conditions</h2>
+<label for="room" class="line">Temperature <output id="roomValue"></output></label>
+<input type="range" min="60" max="90" step="0.5" id="room">
+<label for="target" class="line">Setpoint <output id="targetValue"></output></label>
+<input type="range" min="65" max="85" step="1" id="target">
+<label for="delay" class="line">Vacancy delay <output id="delayValue"></output></label>
+<input type="range" min="5" max="60" step="5" id="delay">
+<label for="mode">Control mode</label>
+<select id="mode"><option value="auto">Automatic</option><option value="on">Manual on</option><option value="off">Manual off</option></select>
+<div class="actions"><button class="primary" id="motion">Trigger motion</button>
+<button data-step="1">+1 s</button><button data-step="15">+15 s</button><button data-step="60">+60 s</button></div>
+</section>
+<section class="live" aria-live="polite">
+<div class="line"><small>Controller output</small><span class="clock" id="time"></span></div>
+<div class="fan" id="fan">
+<svg viewBox="0 0 100 100" aria-hidden="true">
+<circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="2"/>
+<g id="rotor" fill="currentColor"><path id="blade" d="M48 44 C33 16 52 4 71 16 Q82 26 55 45 Z"/>
+<use href="#blade" transform="rotate(90 50 50)"/><use href="#blade" transform="rotate(180 50 50)"/>
+<use href="#blade" transform="rotate(270 50 50)"/><circle cx="50" cy="50" r="7"/></g></svg>
+<div><div class="light">5 V fan command</div><b id="status"></b></div></div>
+<p id="reason"></p>
+<div class="line rule"><b id="presence"></b><span id="remaining"></span></div>
+<div class="track"><div id="bar"></div></div>
+<div class="line"><span class="light">Temperature-only baseline</span><b id="baseline"></b></div>
+<div class="line rule"><span class="light">Start cooling at</span><b id="upper"></b></div>
+<div class="line"><span class="light">Stop cooling at</span><b id="lower"></b></div>
+</section>
+</div>
+<section>
+<div class="line"><h2>Estimated savings</h2><button id="example">Load 2 min 24 s example</button></div>
+<div class="stats">
+<div>Avoided cooling<b id="avoided"></b></div><div>Energy<b id="energy"></b></div><div>Cost<b id="cost"></b></div>
+</div>
+<p class="light">Assumes a 1 kW cooling load at $0.20/kWh. Only automatic vacancy intervals with baseline cooling count. Manual overrides are excluded.</p>
+</section>
+<footer>Offline model of the RPI team prototype · Niketh Nallamolu · No hardware connection or live measurements</footer>
+</main>
+<script src="controller.js"></script>
+<script src="view.js"></script>
+</body>
+</html>
